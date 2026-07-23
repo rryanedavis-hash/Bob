@@ -63,7 +63,14 @@
     background:var(--bg);
     line-height:1.55;
     -webkit-font-smoothing:antialiased;
+    /* dvh so mobile browser chrome (the collapsing address bar) can't leave a gap;
+       100vh kept first as the fallback for engines without dynamic-viewport units */
     min-height:100vh;
+    min-height:100dvh;
+    /* mobile polish: stop iOS from auto-inflating text, kill the grey tap flash */
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+    -webkit-tap-highlight-color:transparent;
     display:flex; flex-direction:column;
     transition:background var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard);
   }
@@ -236,7 +243,10 @@
   /* ---- panel ---- */
   #cody-panel{
     position:fixed; top:0; right:0; z-index:9001;
-    width:380px; max-width:100vw; height:100%;
+    /* dvh keeps the composer on-screen when the mobile address bar is showing;
+       a visualViewport handler (wireMobileVH) further shrinks it to clear the
+       on-screen keyboard. 100vh/100% first as the pre-dvh fallback. */
+    width:380px; max-width:100vw; height:100vh; height:100dvh;
     display:flex; flex-direction:column;
     background:var(--surface,#fff); color:var(--text,var(--text));
     border-left:1px solid var(--border,var(--border));
@@ -445,7 +455,7 @@
   @media (min-width:721px){
     #cody-panel{
       top:50%; right:auto; left:50%; bottom:auto;
-      width:min(760px,94vw); height:min(86vh,860px);
+      width:min(760px,94vw); height:min(86vh,860px); height:min(86dvh,860px);
       border:1px solid var(--border); border-radius:18px; overflow:hidden;
       box-shadow:0 24px 70px rgba(0,34,60,.34);
       transform:translate(-50%,-46%); opacity:0; pointer-events:none;
@@ -475,6 +485,11 @@
     #cody-send{ width:48px; height:48px; font-size:18px; }
     .cody-chip{ padding:6px 12px; font-size:12px; }
     .cody-fb{ padding:5px 12px; font-size:13px; }
+    /* clear the iPhone home indicator: keep the tri-color accent above it (backed
+       by navy so the inset strip reads as brand, not a transparent gap) and give
+       the page content the same breathing room so the build credit isn't hidden */
+    .bar{ height:calc(8px + env(safe-area-inset-bottom,0px)); padding-bottom:env(safe-area-inset-bottom,0px); background:var(--navy-900); }
+    main{ padding-bottom:calc(90px + env(safe-area-inset-bottom,0px)); }
   }
   @media (prefers-reduced-motion:reduce){
     #cody-panel{ transition:opacity var(--dur-fast) linear; }
@@ -671,7 +686,7 @@
   #bob-calc{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:20px;}
   #bob-calc.show{display:flex;}
   #bob-calc .bc-back{position:absolute;inset:0;background:rgba(0,34,60,.55);}
-  #bob-calc .bc-box{position:relative;display:flex;flex-direction:column;width:min(560px,100%);max-height:88vh;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-navy);overflow:hidden;}
+  #bob-calc .bc-box{position:relative;display:flex;flex-direction:column;width:min(560px,100%);max-height:88vh;max-height:88dvh;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-navy);overflow:hidden;}
   #bob-calc .bc-head{background:var(--grad-navy);color:#fff;display:flex;align-items:center;gap:12px;padding:14px 18px;flex:0 0 auto;}
   #bob-calc .bc-head b{font-size:14px;font-weight:800;letter-spacing:.14em;}
   #bob-calc .bc-x{margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:14px;line-height:1;}
@@ -705,7 +720,7 @@
   #bob-calc .bc-copy:hover{border-color:var(--mb);}
   @media (max-width:560px){
     #bob-calc{padding:0;align-items:flex-end;}
-    #bob-calc .bc-box{width:100%;max-height:92vh;border-radius:16px 16px 0 0;}
+    #bob-calc .bc-box{width:100%;max-height:92vh;max-height:92dvh;border-radius:16px 16px 0 0;}
     #bob-calc .bc-body{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));}
     #bob-calc .bc-fields{grid-template-columns:1fr;}
   }
@@ -733,7 +748,7 @@
   #bob-ref{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:20px;}
   #bob-ref.show{display:flex;}
   #bob-ref .br-back{position:absolute;inset:0;background:rgba(0,34,60,.55);}
-  #bob-ref .br-box{position:relative;width:min(640px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-navy);overflow:hidden;}
+  #bob-ref .br-box{position:relative;width:min(640px,100%);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-navy);overflow:hidden;}
   #bob-ref .br-head{background:var(--grad-navy);color:#fff;display:flex;align-items:center;gap:10px;padding:14px 18px;flex:0 0 auto;}
   #bob-ref .br-head b{font-size:14px;font-weight:800;letter-spacing:.12em;}
   #bob-ref .br-count{font-size:11px;color:var(--lb);font-weight:700;}
@@ -771,7 +786,7 @@
   #bob-ref .br-item-hd{min-height:44px;}
   @media (max-width:560px){
     #bob-ref{padding:0;align-items:flex-end;}
-    #bob-ref .br-box{width:100%;max-height:92vh;border-radius:16px 16px 0 0;}
+    #bob-ref .br-box{width:100%;max-height:92vh;max-height:92dvh;border-radius:16px 16px 0 0;}
     #bob-ref .br-body{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));}
   }
 </style>
@@ -793,7 +808,7 @@
   #bob-miss, #bob-kbfix{position:fixed;inset:0;z-index:9600;display:none;align-items:center;justify-content:center;padding:20px;}
   #bob-miss.show, #bob-kbfix.show{display:flex;}
   #bob-miss .tm-back, #bob-kbfix .tm-back{position:absolute;inset:0;background:rgba(0,34,60,.55);}
-  #bob-miss .tm-box, #bob-kbfix .tm-box{position:relative;width:min(680px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-navy);overflow:hidden;}
+  #bob-miss .tm-box, #bob-kbfix .tm-box{position:relative;width:min(680px,100%);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-navy);overflow:hidden;}
   #bob-miss .tm-head, #bob-kbfix .tm-head{background:var(--grad-navy);color:#fff;display:flex;align-items:center;gap:10px;padding:14px 18px;flex:0 0 auto;}
   #bob-miss .tm-head b, #bob-kbfix .tm-head b{font-size:14px;font-weight:800;letter-spacing:.12em;}
   #bob-miss .tm-count, #bob-kbfix .tm-count{font-size:11px;color:var(--lb);font-weight:700;}
@@ -834,6 +849,12 @@
   #bob-kbfix .tm-editbar{display:flex;gap:8px;margin-top:8px;align-items:center;}
   #bob-kbfix .tm-status{font-size:11.5px;color:var(--muted);margin-left:auto;}
   #bob-miss .tm-empty, #bob-kbfix .tm-empty{font-size:13px;color:var(--muted);text-align:center;padding:22px 10px;}
+  /* mobile: match the calc/reference modals — dock as a bottom sheet, safe-area aware */
+  @media (max-width:560px){
+    #bob-miss, #bob-kbfix{padding:0;align-items:flex-end;}
+    #bob-miss .tm-box, #bob-kbfix .tm-box{width:100%;max-height:92vh;max-height:92dvh;border-radius:16px 16px 0 0;}
+    #bob-miss .tm-body, #bob-kbfix .tm-body{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));}
+  }
 </style>
 <div id="bob-miss" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Missed questions">
   <div class="tm-back"></div>
@@ -6353,7 +6374,35 @@ var KB_MANUAL_REBUILD = [
     document.addEventListener('keydown', function(e){ if(e.key==='Escape' && modal.classList.contains('show')) close(); });
   }
 
-  function boot(){ wire(); wireBackdrop(); wireTheme(); wireStamp(); wireTools(); wireSW(); wireCalc(); wireRef(); wireMiss(); wireKbfix(); }
+  /* ---- mobile keyboard (v8.53): dvh keeps the panel clear of the collapsing
+          address bar, but the on-screen keyboard still overlays a fixed element.
+          On phones, while the chat is open, track the visualViewport so the panel
+          shrinks to the *visible* area and the composer stays above the keyboard.
+          Feature-detected and guarded to small screens; clears its inline styles
+          otherwise so desktop/tablet layouts are untouched. ---- */
+  function wireMobileVH(){
+    var panel = $('cody-panel');
+    if(!panel || !window.visualViewport) return;
+    var vv = window.visualViewport;
+    var mq = window.matchMedia('(max-width:720px)');
+    var apply = function(){
+      if(panel.classList.contains('cody-open') && mq.matches){
+        panel.style.height = vv.height + 'px';
+        panel.style.top = vv.offsetTop + 'px';
+      } else if(panel.style.height || panel.style.top){
+        panel.style.height = '';
+        panel.style.top = '';
+      }
+    };
+    vv.addEventListener('resize', apply);
+    vv.addEventListener('scroll', apply);
+    new MutationObserver(apply).observe(panel, {attributes:true, attributeFilter:['class']});
+    if(mq.addEventListener) mq.addEventListener('change', apply);
+    else if(mq.addListener) mq.addListener(apply);
+    apply();
+  }
+
+  function boot(){ wire(); wireBackdrop(); wireTheme(); wireStamp(); wireTools(); wireSW(); wireCalc(); wireRef(); wireMiss(); wireKbfix(); wireMobileVH(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
