@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="BOB">
+  <rect width="512" height="512" rx="96" fill="#003057"/>
+  <text x="256" y="300" font-family="'Open Sans','Segoe UI',Arial,sans-serif" font-size="188" font-weight="700"
+        letter-spacing="6" text-anchor="middle" fill="#ffffff">BOB</text>
+  <rect x="96" y="360" width="176" height="26" fill="#3C78B4"/>
+  <rect x="272" y="360" width="80" height="26" fill="#7DA5D7"/>
+  <rect x="352" y="360" width="64" height="26" fill="#E56D29"/>
+</svg>
